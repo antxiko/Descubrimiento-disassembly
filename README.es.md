@@ -66,9 +66,9 @@ que los cinco listados devuelven la cinta exactamente.
 - **La firma de la casa trae una errata, y esta en la cinta**: OMIKRON
   *Softwarwe*.
 
-La lista entera esta en [Hallazgos](https://antxiko.github.io/Descubrimiento-disassembly/es/HALLAZGOS.html),
+La lista entera esta en [Hallazgos](https://antxiko.github.io/Descubrimiento-disassembly/es/CURIOSIDADES.html),
 y lo que **no** se sabe, en
-[Preguntas abiertas](https://antxiko.github.io/Descubrimiento-disassembly/es/PREGUNTAS-ABIERTAS.html).
+[Preguntas abiertas](https://antxiko.github.io/Descubrimiento-disassembly/es/CURIOSIDADES.html).
 
 ## Legal
 

@@ -11,139 +11,6 @@ Cada hallazgo es (titulo, html) y cada entrada de galeria
 (fichero, pie en castellano, pie en ingles).
 """
 
-HALLAZGOS = {
-    "es": [
-        ('0xD300 no es codigo: es un puntero',
-         '<p>El fichero <code>CARGA</code> ocupa de 0xC000 a 0xD3DF, pero su '
-         'direccion de ejecucion es <b>0xD302</b>, no 0xD300. La razon esta en '
-         'esos dos bytes: valen <code>69 D3</code>, o sea la palabra '
-         '<b>0xD369</b>, que es el bucle que lee un bloque de cinta.</p>'
-         '<p>La primera parte del juego termina con <code>ld hl,(0xD300) / '
-         'push hl / ret</code> en 0x5CC2, y asi vuelve al cargador a pedir la '
-         'segunda sin llevar la direccion escrita en su propio codigo. El '
-         'cargador <b>sobrevive a los dos programas</b>, porque ningun bloque '
-         'de cinta pasa de 0xD2FF.</p>'),
-        ('Cinco listados para un juego, porque los dos programas viven en '
-         'las mismas direcciones',
-         '<p>La cinta trae cuatro ficheros: una linea de BASIC, el BIN '
-         '<code>CARGA</code>, y <b>dos bloques sin cabecera</b> de 30.472 y '
-         '30.467 bytes. Esos dos no los lee la BIOS: los lee a mano el bucle '
-         'de 0xD369 con TAPION y TAPIN, byte a byte, y los reparte en tres '
-         'bytes de sincronia, <b>0x2400 bytes a 0x4000</b> y <b>0x5300 bytes a '
-         '0x8000</b>.</p>'
-         '<p>Las dos mitades del juego ocupan por tanto <b>exactamente las '
-         'mismas direcciones</b> en momentos distintos. Por eso el proyecto '
-         'son cinco listados y no uno: <code>carga</code>, <code>p1bajo</code>,'
-         ' <code>p1alto</code>, <code>p2bajo</code> y <code>p2alto</code>.</p>'),
-        ('La segunda parte transcurre dentro de la carabela',
-         '<p>Aqui no hay pantallas: hay un <b>corte longitudinal del barco de '
-         '128 x 52 baldosas</b> -1024 x 416 pixeles-, con la cubierta, tres '
-         'mastiles con sus velas y sus escalas de jarcia, y tres crujias de '
-         'camarotes y bodega por debajo.</p>'
-         '<p>Los 0x1A00 bytes van de 0x9000 a 0xA9FF, y lo que dice que el '
-         'ancho es 128 es el paso de <b>0x80 entre filas</b> del bucle de '
-         '0x4285. El juego recorta de ese plano una ventana de 32x24 con '
-         'scroll en las dos direcciones.</p>'),
-        ('Lo que compras se ve estibado en la bodega',
-         '<p>Las cinco mercancias -agua, vino, comida, madera y tela- se '
-         'compran en el almacen del muelle gastando una unidad de las '
-         'dieciseis de DINERO. Pero el numero no se queda en un contador: la '
-         'rutina de <b>0x4F60</b> de la segunda parte <b>estiba la carga en la '
-         'bodega</b>, un monton por mercancia y tantas piezas como unidades '
-         'queden.</p>'
-         '<p>Dibujadas, las baldosas de cada monton son toneles de duelas '
-         '(0xBF-0xC4), sacos atados (0xB9-0xBE), tablones apilados '
-         '(0xC6-0xC8) y rollos de tela (0xC5, 0xC9 y 0xCA).</p>'),
-        ('7.564 bytes que no lee nadie, y uno de ellos es una foto de la '
-         'memoria',
-         '<p>La cinta graba bloques de <b>tamano fijo</b> -0x2400 y 0x5300 '
-         'bytes- pase lo que pase, pero el programa de la primera parte acaba '
-         'en 0x5F9F y el de la segunda en 0x5C3F. Detras se grabo lo que '
-         'hubiera en memoria. Son <b>7.564 bytes de 66.016 (11,5 %)</b> que '
-         'estan identificados y contados, pero que ninguna instruccion toca; '
-         '4.534 de ellos son cola de bloque.</p>'
-         '<p>Uno de esos restos se puede leer: de 0xCC56 a 0xD2FF, la primera '
-         'parte lleva <b>1.706 bytes identicos al fichero <code>CARGA</code> '
-         'salvo un byte</b>. Es la pantalla de carga, todavia puesta en '
-         'memoria cuando se grabo el bloque.</p>'),
-        ('La firma de la casa trae una errata, y esta en la cinta',
-         '<p>Descodificada la tabla de nombres de 0xD000, en el margen derecho '
-         'de la pantalla de carga se lee en vertical <b>"OMIKRON Softwarwe"</b>'
-         ', con dos w. La errata esta en la cinta, no en este desensamblado, y '
-         'hay un test que la fija.</p>'
-         '<p>Las letras no son ASCII: son indices de baldosa, y van en <b>dos '
-         'alfabetos distintos</b> dentro de la misma tabla (0x00-0x19 y '
-         '0x20-0x39, dos juegos para las mismas veintiseis letras), mas seis '
-         'baldosas (0x3A-0x3F) para las mayusculas grandes de dos baldosas de '
-         'alto con las que empiezan "El", "Descubrimiento" y "America".</p>'),
-    ],
-    "en": [
-        ('0xD300 is not code: it is a pointer',
-         '<p>The <code>CARGA</code> file runs from 0xC000 to 0xD3DF, but its '
-         'execution address is <b>0xD302</b>, not 0xD300. The reason is in '
-         'those two bytes: they hold <code>69 D3</code>, the word '
-         '<b>0xD369</b>, which is the loop that reads a tape block.</p>'
-         '<p>The first half of the game ends with <code>ld hl,(0xD300) / push '
-         'hl / ret</code> at 0x5CC2, and that is how it returns to the loader '
-         'to ask for the second half without carrying the address in its own '
-         'code. The loader <b>survives both programs</b>, because no tape '
-         'block reaches past 0xD2FF.</p>'),
-        ('Five listings for one game, because both programs live at the same '
-         'addresses',
-         '<p>The tape holds four files: one line of BASIC, the '
-         '<code>CARGA</code> binary, and <b>two headerless blocks</b> of '
-         '30,472 and 30,467 bytes. The BIOS never reads those two: the loop at '
-         '0xD369 reads them by hand with TAPION and TAPIN, byte by byte, and '
-         'splits them into three sync bytes, <b>0x2400 bytes at 0x4000</b> and '
-         '<b>0x5300 bytes at 0x8000</b>.</p>'
-         '<p>So both halves of the game occupy <b>exactly the same '
-         'addresses</b> at different times. That is why this project is five '
-         'listings and not one: <code>carga</code>, <code>p1bajo</code>, '
-         '<code>p1alto</code>, <code>p2bajo</code> and <code>p2alto</code>.</p>'
-         ),
-        ('The second half plays out inside the caravel',
-         '<p>There are no screens here: there is a <b>longitudinal cutaway of '
-         'the ship, 128 x 52 tiles</b> -1024 x 416 pixels- with the deck, '
-         'three masts with their sails and rigging ladders, and three runs of '
-         'cabins and hold below.</p>'
-         '<p>The 0x1A00 bytes run from 0x9000 to 0xA9FF, and what says the '
-         'width is 128 is the <b>0x80 step between rows</b> in the loop at '
-         '0x4285. The game cuts a 32x24 window out of that plan and scrolls it '
-         'both ways.</p>'),
-        ('What you buy is drawn stowed in the hold',
-         '<p>The five commodities -water, wine, food, timber and cloth- are '
-         'bought at the quayside warehouse, each costing one of the sixteen '
-         'units of MONEY. But the number does not stay in a counter: the '
-         'routine at <b>0x4F60</b> in the second half <b>stows the cargo in '
-         'the hold</b>, one pile per commodity and as many pieces as units '
-         'remain.</p>'
-         '<p>Drawn out, the tiles of each pile are staved barrels '
-         '(0xBF-0xC4), tied sacks (0xB9-0xBE), stacked planks (0xC6-0xC8) and '
-         'rolls of cloth (0xC5, 0xC9 and 0xCA).</p>'),
-        ('7,564 bytes nobody reads, and one stretch of them is a snapshot of '
-         'memory',
-         '<p>The tape records <b>fixed-size</b> blocks -0x2400 and 0x5300 '
-         'bytes- no matter what, but the first half\'s program ends at 0x5F9F '
-         'and the second\'s at 0x5C3F. Whatever was in memory got recorded '
-         'behind them. That is <b>7,564 bytes out of 66,016 (11.5%)</b> that '
-         'are identified and accounted for, but that no instruction ever '
-         'touches; 4,534 of them are block tail.</p>'
-         '<p>One of those leftovers can be read: from 0xCC56 to 0xD2FF the '
-         'first half carries <b>1,706 bytes identical to the <code>CARGA</code>'
-         '</b> file but for a single byte. It is the loading screen, still sat '
-         'in memory when the block was recorded.</p>'),
-        ('The publisher\'s signature carries a typo, and it is on the tape',
-         '<p>Decoding the name table at 0xD000, down the right margin of the '
-         'loading screen you read <b>"OMIKRON Softwarwe"</b>, with two w\'s. '
-         'The typo is on the tape, not in this disassembly, and a test pins '
-         'it.</p>'
-         '<p>The letters are not ASCII: they are tile indices, and they use '
-         '<b>two different alphabets</b> inside the same table (0x00-0x19 and '
-         '0x20-0x39, two sets for the same twenty-six letters), plus six tiles '
-         '(0x3A-0x3F) for the tall two-tile capitals that start "El", '
-         '"Descubrimiento" and "America".</p>'),
-    ],
-}
 
 GALERIA = [
     ("carga.png",
@@ -256,3 +123,84 @@ GALERIA = [
      "<b>FINAL DE LA TRAVESIA</b> -end of the crossing-: land sighted, with "
      "the caption boxed over the sky"),
 ]
+
+NOMBRE = 'El Descubrimiento de America'
+
+ANIO = 1987
+
+REPOSITORIO = 'https://github.com/antxiko/Descubrimiento-disassembly'
+CINTA = 66016
+CODIGO = 15504
+DATOS = 50512
+DENSIDAD = '26,7'
+DENSIDAD_EN = '26.7'
+ESTILO = '\n:root{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;--linea:#23262e;\n  --rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}\n@media (prefers-color-scheme:light){:root{--tinta:#191a1e;--suave:#5a5d66;--fondo:#e9e7e1;\n  --panel:#f7f6f2;--linea:#d0cdc5;--rojo:#b23f34;--cyan:#1c6b7c;--verde:#2b7734;--oro:#8a7420}}\n:root[data-theme="dark"]{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;\n  --linea:#23262e;--rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}\n:root[data-theme="light"]{--tinta:#191a1e;--suave:#5a5d66;--fondo:#e9e7e1;--panel:#f7f6f2;\n  --linea:#d0cdc5;--rojo:#b23f34;--cyan:#1c6b7c;--verde:#2b7734;--oro:#8a7420}\n*{box-sizing:border-box}\nbody{margin:0;background:var(--fondo);color:var(--tinta);padding:0 1.25rem 6rem;\n  font:15px/1.7 ui-monospace,"SF Mono",Menlo,Consolas,monospace}\n.w{max-width:1120px;margin:0 auto}\n.n{max-width:68ch}\nh1,h2,h3,h4{font-weight:400;text-wrap:balance}\na{color:var(--cyan)}\nimg{image-rendering:pixelated;max-width:100%;height:auto;display:block}\nheader.top{display:flex;flex-direction:column;align-items:center;gap:1.5rem;\n  padding:4rem 0 2rem;text-align:center}\nheader.top img{width:min(100%,642px)}\n.claim{max-width:60ch;color:var(--suave);font-size:1.05rem}\n.claim b{color:var(--tinta);font-weight:400}\n.ficha{display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.5rem;width:100%;\n  font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);\n  border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);padding:.85rem 0}\n.ficha b{color:var(--rojo);font-weight:400}\nnav{display:flex;flex-wrap:wrap;gap:1.25rem;justify-content:center;padding:1.25rem 0;\n  font-size:12px;letter-spacing:.08em;text-transform:uppercase}\nnav a{color:var(--suave);text-decoration:none;border-bottom:1px solid transparent}\nnav a:hover,nav a:focus{color:var(--tinta);border-bottom-color:var(--rojo)}\nnav.docs{border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);\n  margin-bottom:1rem}\nsection{margin-top:4.5rem;scroll-margin-top:1rem}\nsection>h2{font-size:1rem;letter-spacing:.1em;text-transform:uppercase;\n  border-left:3px solid var(--rojo);padding-left:.9rem;margin:0 0 1.5rem}\n.cifras{display:grid;gap:1px;background:var(--linea);border:1px solid var(--linea);\n  grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}\n.cifra{background:var(--panel);padding:1.1rem}\n.cifra b{display:block;font-size:1.7rem;color:var(--oro);font-weight:400;\n  font-variant-numeric:tabular-nums;line-height:1.2}\n.cifra span{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--suave)}\n.hall{border-top:1px solid var(--linea);padding-top:1.75rem;margin-top:2.5rem}\n.hall:first-of-type{border-top:0;padding-top:0;margin-top:0}\n.hall h3{margin:0 0 .75rem;font-size:1.15rem;color:var(--rojo)}\n.hall h4{color:var(--oro);margin:1.5rem 0 .5rem;font-size:.95rem}\n.hall p{margin:0 0 1rem}\npre.asm{background:var(--panel);border-left:2px solid var(--verde);margin:1.25rem 0;\n  padding:1rem 1.1rem;overflow-x:auto;font-size:13px;line-height:1.6;color:var(--tinta)}\n.par{display:grid;gap:1.25rem;grid-template-columns:1fr}\n@media(min-width:820px){.par{grid-template-columns:1fr 1fr}}\n.par figure{margin:0}\ntable{border-collapse:collapse;width:100%;margin:1.25rem 0;font-size:13px;display:block;\n  overflow-x:auto}\nth,td{text-align:left;padding:.5rem .75rem;border-bottom:1px solid var(--linea)}\nth{color:var(--suave);font-weight:400;font-size:11px;letter-spacing:.07em;text-transform:uppercase}\ntd.num{font-variant-numeric:tabular-nums;color:var(--oro)}\n.nivel{margin-top:2rem}\n.nivel h3{margin:0 0 .9rem;font-size:.95rem;letter-spacing:.06em;text-transform:uppercase}\n.nivel em{color:var(--cyan);font-style:normal}\n.sep{color:var(--suave);margin:0 .6rem}\n.rejilla{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}\n.rejilla figure{margin:0;background:var(--panel);box-shadow:0 0 0 1px var(--linea)}\n.rejilla figcaption{display:flex;justify-content:space-between;padding:.45rem .65rem;\n  font-size:11px;color:var(--suave);border-top:1px solid var(--linea)}\n.dir{font-variant-numeric:tabular-nums;color:var(--verde)}\nfooter{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--linea);\n  color:var(--suave);font-size:12px}\n\n/* Aviso de trabajo en curso: tiene que verse antes que las cifras, porque un\n   100% mal leido hace mas dano que no ponerlo. */\n.aviso{background:#3a2a10;border-left:3px solid var(--oro);margin:1.5rem auto;\n  padding:1rem 1.2rem;max-width:900px;border-radius:4px}\n.aviso p{margin:0;color:var(--tinta);font-size:15px;line-height:1.65}\n.galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));\n  gap:1.5rem;margin:1.5rem 0}\n.galeria figure{margin:0}\n.galeria img{width:100%;height:auto;image-rendering:pixelated;\n  border:1px solid var(--linea);border-radius:3px}\n.galeria figcaption{color:var(--suave);font-size:13px;margin-top:.5rem}\naudio{display:block;width:100%;max-width:640px;margin:.75rem 0 1.5rem}\n'
+LISTADOS = 5
+RUTINAS = 733
+SIN_LEER = 7564
+ZONAS = 103
+
+EDITOR = 'Gema/OMK'
+
+PORTADA = {
+    'es': dict(
+        titulo='El Descubrimiento de America - desensamblado comentado',
+        claim='Dos programas que ocupan LAS MISMAS direcciones en momentos distintos, y por eso son cinco listados y no uno; una segunda parte que transcurre dentro de un plano de la carabela de 128x52 baldosas; y 7.564 bytes que no lee nadie, porque la cinta graba bloques de tamano fijo pase lo que pase.',
+        ficha=['Gema Software / OMK Software - <b>(c) 1987</b>', 'Cinta, <b>66.371 bytes</b>', 'MSX1 - <b>64 KB de RAM</b>', 'Volcado <b>ac7b7800...</b>'],
+        h_num='La cinta en cifras',
+        cifras=[('100 %', 'de la cinta explicado'), ('733', 'rutinas con nombre'), ('26,7 %', 'de los listados comentado'), ('15.504', 'bytes de codigo'), ('50.512', 'bytes de datos'), ('0', 'bytes sin identificar')],
+        pie_leg='Esto es trabajo de documentacion y preservacion: el codigo y los graficos siguen siendo de sus autores y de Gema / OMK Software, y la imagen de la cinta no se distribuye.',
+        aviso='<b>Aqui no hay ninguna captura.</b> Todas las imagenes estan <b>dibujadas desde los bytes de la cinta</b>, ejecutando en Python las mismas rutinas de volcado que corre el Z80. Los listados y las cifras se reproducen con <code>make</code>, y el reensamblado devuelve la cinta entera <b>byte a byte</b>.',
+    ),
+    'en': dict(
+        titulo='El Descubrimiento de America - a commented disassembly',
+        claim='Two programs that occupy THE SAME addresses at different times, which is why there are five listings and not one; a second half that plays out inside a 128x52 tile cutaway of the caravel; and 7,564 bytes nobody ever reads, because the tape records fixed-size blocks no matter what.',
+        ficha=['Gema Software / OMK Software - <b>(c) 1987</b>', 'Tape, <b>66,371 bytes</b>', 'MSX1 - <b>64 KB of RAM</b>', 'Dump <b>ac7b7800...</b>'],
+        h_num='The tape in numbers',
+        cifras=[('100%', 'of the tape explained'), ('733', 'named routines'), ('26.7%', 'of the listings commented'), ('15,504', 'bytes of code'), ('50,512', 'bytes of data'), ('0', 'bytes unidentified')],
+        pie_leg='This is documentation and preservation work: the code and artwork still belong to their authors and to Gema / OMK Software, and the tape image is not distributed.',
+        aviso='<b>Not one capture here.</b> Every picture is <b>drawn from the bytes of the tape</b>, by running in Python the same upload routines the Z80 runs. The listings and the numbers are reproducible with <code>make</code>, and reassembling gives back the whole tape <b>byte for byte</b>.',
+    ),
+}
+
+# La portada: las cifras y el pie tal como estaban
+for _i, _c in {'es': ([('100 %', 'de la cinta explicado'), ('733', 'rutinas con nombre'), ('26,7 %', 'de los listados comentado'), ('15.504', 'bytes de codigo'), ('50.512', 'bytes de datos'), ('0', 'bytes sin identificar')], 'La cinta en cifras', 'Esto es trabajo de documentacion y preservacion: el codigo y los graficos siguen siendo de sus autores y de Gema / OMK Software, y la imagen de la cinta no se distribuye.'), 'en': ([('100%', 'of the tape explained'), ('733', 'named routines'), ('26.7%', 'of the listings commented'), ('15,504', 'bytes of code'), ('50,512', 'bytes of data'), ('0', 'bytes unidentified')], 'The tape in numbers', 'This is documentation and preservation work: the code and artwork still belong to their authors and to Gema / OMK Software, and the tape image is not distributed.')}.items():
+    PORTADA[_i]["cifras"] = _c[0]
+    PORTADA[_i]["h_num"] = _c[1]
+    PORTADA[_i]["pie_leg"] = _c[2]
+PORTADA['es']['aviso'] = '<b>Aqui no hay ninguna captura.</b> Todas las imagenes estan <b>dibujadas desde los bytes de la cinta</b>, ejecutando en Python las mismas rutinas de volcado que corre el Z80. Los listados y las cifras se reproducen con <code>make</code>, y el reensamblado devuelve la cinta entera <b>byte a byte</b>.'
+PORTADA['en']['aviso'] = '<b>Not one capture here.</b> Every picture is <b>drawn from the bytes of the tape</b>, by running in Python the same upload routines the Z80 runs. The listings and the numbers are reproducible with <code>make</code>, and reassembling gives back the whole tape <b>byte for byte</b>.'
+
+PAGINAS = [
+    [('THE-GAME.html', 'EL-JUEGO.html', 'The game', 'El juego',
+      'what the game is and how it plays',
+      'qu&eacute; es el juego y c&oacute;mo se juega'),
+     ('THE-PICTURES.html', 'LAS-IMAGENES.html', 'What the tape draws', 'Lo que dibuja la cinta',
+      'every picture drawn from the ROM, with its caption',
+      'todas las im&aacute;genes dibujadas desde la ROM, con su pie')],
+    [('CURIOSITIES.html', 'CURIOSIDADES.html', 'Curiosities', 'Curiosidades',
+      'what turned up when taking it apart, and what is still open',
+      'lo que apareci&oacute; al desmontarlo y lo que queda abierto')],
+    [('UNDER-THE-HOOD.html', 'POR-DENTRO.html', 'Under the hood', 'Por dentro',
+      'getting started, the cartridge, the code and the emulator',
+      'empezar, el cartucho, el c&oacute;digo y el emulador')],
+]
+
+VIEJAS = {
+    'FINDINGS.html': 'CURIOSITIES.html',
+    'HALLAZGOS.html': 'CURIOSIDADES.html',
+    'GETTING-STARTED.html': 'UNDER-THE-HOOD.html',
+    'EMPEZAR.html': 'POR-DENTRO.html',
+    'IN-THE-EMULATOR.html': 'UNDER-THE-HOOD.html',
+    'EN-EL-EMULADOR.html': 'POR-DENTRO.html',
+    'OPEN-QUESTIONS.html': 'CURIOSITIES.html',
+    'PREGUNTAS-ABIERTAS.html': 'CURIOSIDADES.html',
+    'THE-CARTRIDGE.html': 'UNDER-THE-HOOD.html',
+    'EL-CARTUCHO.html': 'POR-DENTRO.html',
+    'THE-CODE.html': 'UNDER-THE-HOOD.html',
+    'EL-CODIGO.html': 'POR-DENTRO.html',
+}
+
+LOGOTIPO = 'rotulo.png'
+
+PIE_LEGAL = {'es': '<em>El Descubrimiento de America</em> lo publico Gema Software / OMK Software para MSX en 1987, en cinta. Todos los derechos sobre el juego siguen siendo de sus titulares. Este trabajo es de preservacion, estudio y documentacion, y la imagen de la cinta no se distribuye.', 'en': '<em>El Descubrimiento de America</em> was published by Gema Software / OMK Software for the MSX in 1987, on tape. All rights in the game remain with their holders. This is preservation, study and documentation work, and the tape image is not distributed.'}

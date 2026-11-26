@@ -64,9 +64,9 @@ five listings give back the tape exactly.
   still sat in memory when the block was recorded.
 - **The publisher's signature has a typo on the tape**: OMIKRON *Softwarwe*.
 
-The full list is in [Findings](https://antxiko.github.io/Descubrimiento-disassembly/FINDINGS.html),
+The full list is in [Findings](https://antxiko.github.io/Descubrimiento-disassembly/CURIOSITIES.html),
 and what is still **not** known in
-[Open questions](https://antxiko.github.io/Descubrimiento-disassembly/OPEN-QUESTIONS.html).
+[Open questions](https://antxiko.github.io/Descubrimiento-disassembly/CURIOSITIES.html).
 
 ## Legal
 

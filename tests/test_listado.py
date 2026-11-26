@@ -440,7 +440,7 @@ class TestWeb(unittest.TestCase):
                   "README.md", "README.es.md"):
             if os.path.exists(os.path.join(RAIZ, f)):
                 fuera.append(os.path.join(RAIZ, f))
-        for f in ("md2html.py", "make_web.py", "contenido_web.py"):
+        for f in ("jekyll.py", "contenido_web.py", "contenido_web.py"):
             if os.path.exists(os.path.join(TOOLS, f)):
                 fuera.append(os.path.join(TOOLS, f))
         return fuera
@@ -460,7 +460,7 @@ class TestWeb(unittest.TestCase):
 
     def test_las_cifras_de_la_portada_son_las_del_listado(self):
         """CODIGO y DATOS de make_web.py tienen que sumar la cinta."""
-        ruta = os.path.join(TOOLS, "make_web.py")
+        ruta = os.path.join(TOOLS, "contenido_web.py")
         if not os.path.exists(ruta):
             self.skipTest("todavia no hay web")
         texto = lee(ruta)
@@ -483,25 +483,22 @@ class TestWeb(unittest.TestCase):
             "falta docs/imagenes/rotulo.png, el rotulo dibujado de la cinta")
 
     def test_las_siete_paginas_estan_en_los_dos_idiomas(self):
-        """Ninguna seccion se deja escrita en un solo idioma."""
-        if not os.path.isdir(DOCS):
-            self.skipTest("todavia no hay web")
-        parejas = [("GETTING-STARTED", "EMPEZAR"), ("THE-GAME", "EL-JUEGO"),
-                   ("THE-CARTRIDGE", "EL-CARTUCHO"), ("THE-CODE", "EL-CODIGO"),
-                   ("FINDINGS", "HALLAZGOS"),
-                   ("IN-THE-EMULATOR", "EN-EL-EMULADOR"),
-                   ("OPEN-QUESTIONS", "PREGUNTAS-ABIERTAS")]
-        faltan = []
-        for en, es in parejas:
-            for ruta in (os.path.join(DOCS, en + ".md"),
-                         os.path.join(DOCS, "es", es + ".md")):
-                if not os.path.exists(ruta):
-                    faltan.append(os.path.relpath(ruta, RAIZ))
-        self.assertEqual(faltan, [], "paginas que faltan: %s" % faltan)
+        """Las paginas de contenido_web.PAGINAS, en un .md por idioma."""
+        import sys
+        _R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        DOCS = os.path.join(_R, "docs")
+        sys.path.insert(0, os.path.join(_R, "tools"))
+        import contenido_web as _C
+        for b in _C.PAGINAS:
+            for p in b:
+                self.assertTrue(os.path.exists(os.path.join(DOCS, p[0][:-5] + ".md")), p[0])
+                self.assertTrue(os.path.exists(os.path.join(DOCS, "es", p[1][:-5] + ".md")), p[1])
+        for carpeta in (DOCS, os.path.join(DOCS, "es")):
+            self.assertTrue(os.path.exists(os.path.join(carpeta, "index.html")))
 
     def test_los_bytes_sin_leer_son_los_que_dice_la_web(self):
         """SIN_LEER de la portada, contra lo que miden las propias notas."""
-        ruta = os.path.join(TOOLS, "make_web.py")
+        ruta = os.path.join(TOOLS, "contenido_web.py")
         if not os.path.exists(ruta):
             self.skipTest("todavia no hay web")
         import sys
